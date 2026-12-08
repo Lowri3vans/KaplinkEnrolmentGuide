@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to enrol – Student guide</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1b2333;--mute:#5b6577;--line:#dfe3ec;--accent:#1f5fd6;--accent-ink:#fff;--soft:#e8f0fe;--warn:#fff4d6;--warn-ink:#6b4e00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b2030;--ink:#eef1f7;--mute:#9aa4b8;--line:#2d3550;--accent:#6ea0ff;--accent-ink:#0c1630;--soft:#1f2a47;--warn:#3a3012;--warn-ink:#f3d98a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1b2030;--ink:#eef1f7;--mute:#9aa4b8;--line:#2d3550;--accent:#6ea0ff;--accent-ink:#0c1630;--soft:#1f2a47;--warn:#3a3012;--warn-ink:#f3d98a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;margin:8px 0 4px}
+h2{font-size:1.1rem;margin:0 0 10px}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+.banner{background:var(--warn);color:var(--warn-ink);padding:8px 12px;border-radius:8px;font-size:.85rem;margin:12px 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.tab{padding:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-weight:600;cursor:pointer;text-align:center}
+.tab small{display:block;font-weight:400;color:var(--mute)}
+.tab[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.step{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:.85rem;font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.opt[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:.8rem;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.result{border:2px solid var(--accent)}
+ol.how,ul.how{padding-left:20px;margin:0}
+ol.how li,ul.how li{margin-bottom:6px}
+details summary{cursor:pointer;font-weight:600}
+.linkbtn{background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+.wrap{overflow-x:auto}
+a{color:var(--accent)}
+.enrolfor{background:var(--soft);padding:10px 14px;border-radius:10px;margin-bottom:14px}
+.stop{border:2px solid #c0392b}
+.note{background:var(--warn);color:var(--warn-ink);border-left:5px solid #e0a100;border-radius:8px;padding:10px 12px;margin-top:12px;font-size:.95rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>How to enrol in your subjects</h1>
+  <p class="mute">Find your study plan, then follow the steps to enrol. It takes about two minutes.</p>
+  <div class="banner">Sample content only – subject codes and steps are placeholders to be replaced with your real study plans.</div>
+
+  <div class="tabs" role="group" aria-label="Student type">
+    <button class="tab" id="tab-new" onclick="go('new')">I’m a new student<small>This will be my first study period with Kaplan International College Adelaide</small></button>
+    <button class="tab" id="tab-continuing" onclick="go('continuing')">I’m a continuing student<small>I have already completed some study periods with Kaplan International College Adelaide</small></button>
+  </div>
+
+  <div id="app"></div>
+</main>
+
+<script>
+/* ===== EDIT THIS SECTION: set once for each send-out ===== */
+const ENROLLING_IN = "Trimester 1";   // the study period this link is being sent for
+const ENROLLING_YEAR = "2027";        // the year for that study period
+const DTP_STANDARD_STREAMS = ["Business","Economics","Commerce","Computer Science","Engineering (Chemical)","Engineering (Civil)","Engineering (Electrical)","Engineering (Mechanical)","Information Technology","Science","Food Science & Technology","Biomedical and Health Sciences"];
+const PROGRAMS = {
+  "Foundation Studies": ["Maths","Engineering","Computer Science","Health & Medical Sciences"],
+  "Degree Transfer Program Standard": DTP_STANDARD_STREAMS,
+  "Degree Transfer Program Extended": DTP_STANDARD_STREAMS,   // placeholder – update if different
+  "Pre-Masters Program": ["Stream to be confirmed"],          // placeholder
+  "Pre-Masters Program Extended": ["Stream to be confirmed"], // placeholder
+  "Pre-Masters Program Accelerated": ["Stream to be confirmed"] // placeholder
+};
+/* Sample subject codes only – replace with real subject lists per program and stream */
+function subjectList(stream){ const p = stream.replace(/[^A-Za-z]/g,"").slice(0,3).toUpperCase(); return Array.from({length:12},(_,i)=>p+(101+i)); }
+const INTAKES = ["Trimester 1","Trimester 2","Trimester 3"];
+const STARTED_OPTIONS = ["Trimester 1 2026","Trimester 2 2026","Trimester 3 2026"];   // choices for continuing students
+const SUBJECT_NAME = "Subject title here";
+/* Real data would list each stream + starting period plan explicitly. Here we generate samples. */
+/* Real study plans. Key: program > stream > study period you started in > list of study periods (first item = first study period) */
+const sub = (code,name,type,hrs)=>({code,name,type,hrs});
+const FS_MEC_A = [sub("FS101EAP","Academic English A","Core",6), sub("FS103ACS","Integrated Learning A","Core",4), sub("FS121MAT","Maths Methods A","Core",4), sub("FS113CSC","Foundations of Computing A","Elective",4), sub("FS125PHY","Physics A","Elective",4), sub("FS111CHE","Chemistry A","Elective",4)];
+const FS_MEC_B = [sub("FS102EAP","Academic English B","Core",6), sub("FS104ACS","Integrated Learning B","Core",4), sub("FS122MAT","Maths Methods B","Core",4), sub("FS114CSC","Foundations of Computing B","Elective",4), sub("FS126PHY","Physics B","Elective",4), sub("FS112CHE","Chemistry B","Elective",4)];
+const FS_HMS_A = [sub("FS101EAP","Academic English A","Core",6), sub("FS103ACS","Integrated Learning A","Core",4), sub("FS109BIO","Biology A","Core",4), sub("FS117MAT","General Maths A","Elective",4), sub("FS111CHE","Chemistry A","Elective",4)];
+const FS_HMS_B = [sub("FS102EAP","Academic English B","Core",6), sub("FS104ACS","Integrated Learning B","Core",4), sub("FS110BIO","Biology B","Core",4), sub("FS118MAT","General Maths B","Elective",4), sub("FS112CHE","Chemistry B","Elective",4)];
+const REAL_PLANS = {
+  "Foundation Studies": {
+    "Maths":                     {"Trimester 1": [FS_MEC_A, FS_MEC_B]},
+    "Engineering":               {"Trimester 1": [FS_MEC_A, FS_MEC_B]},
+    "Computer Science":          {"Trimester 1": [FS_MEC_A, FS_MEC_B]},
+    "Health & Medical Sciences": {"Trimester 1": [FS_HMS_A, FS_HMS_B]}
+  }
+};
+const DT_BUS = [
+  [sub("DT301EAP","Academic English Part A","Core",4), sub("DT345HSC","International Business Foundations","Elective",4), sub("DT337BUS","Entrepreneurship and Innovation","Elective",4), sub("DT303ACC","Accounting Foundations","Elective",4), sub("DT336BUS","Personal and Professional Development","Elective",4)],
+  [sub("DT302EAP","Academic English Part B","Core",4), sub("DT327BUS","Data Analytics","Elective",4), sub("DT335BUS","Business Lifecycles","Elective",4), sub("DT317BUS","Managing Organisations and People","Elective",4), sub("DT346MKT","Introduction to Marketing","Elective",4)]
+];
+REAL_PLANS["Degree Transfer Program Standard"] = {
+  "Business": {"Trimester 1": DT_BUS, "Trimester 2": DT_BUS, "Trimester 3": DT_BUS}   // all streams run every trimester
+};
+/* Degree Transfer Standard plans: [code, name] for the 4 electives in each study period (plus Academic English Part A / B as the core) */
+const DT_EAP_A = sub("DT301EAP","Academic English Part A","Core",4), DT_EAP_B = sub("DT302EAP","Academic English Part B","Core",4);
+const dtPlan = (a,b)=>[[DT_EAP_A,...a.map(x=>sub(x[0],x[1],"Elective",4))],[DT_EAP_B,...b.map(x=>sub(x[0],x[1],"Elective",4))]];
+const allTri = pl=>({"Trimester 1":pl,"Trimester 2":pl,"Trimester 3":pl});   // all streams run every trimester
+Object.assign(REAL_PLANS["Degree Transfer Program Standard"], {
+  "Economics": allTri(dtPlan(
+    [["DT348MAT","Introduction to Financial Maths"],["DT328BUS","Global Financial Systems"],["DT303ACC","Accounting Foundations"],["DT336BUS","Personal and Professional Development"]],
+    [["DT327BUS","Data Analytics"],["DT329ECO","Principles of Economics"],["DT317BUS","Managing Organisations and People"],["DT346MKT","Introduction to Marketing"]])),
+  "Commerce": allTri(dtPlan(
+    [["DT337BUS","Entrepreneurship and Innovation"],["DT326BUS","Business Finance"],["DT303ACC","Accounting Foundations"],["DT336BUS","Personal and Professional Development"]],
+    [["DT327BUS","Data Analytics"],["DT329ECO","Principles of Economics"],["DT335BUS","Business Lifecycles"],["DT346MKT","Introduction to Marketing"]])),
+  "Computer Science": allTri(dtPlan(
+    [["DT333CSC","Programming with Matlab and C"],["DT336BUS","Personal and Professional Development"],["DT360MAT","Applied Statistics"],["DT318CSC","Puzzle Based Learning"]],
+    [["DT322CSC","Object Oriented Programming"],["DT323CSC","Introduction to Software Engineering"],["DT317BUS","Managing Organisations and People"],["DT347MAT","Mathematics for Data Science"]])),
+  "Engineering (Chemical)": allTri(dtPlan(
+    [["DT349MAT","Mathematics A"],["DT311CHE","Foundations of Chemistry"],["DT334ENG","Introduction to Engineering"],["DT333CSC","Programming with Matlab and C"]],
+    [["DT350MAT","Mathematics B"],["DT312CHE","Chemical Reactions and Systems"],["DT313ENG","Fundamentals of Process Engineering"],["DT314ENG","Engineering Materials"]])),
+  "Engineering (Civil)": allTri(dtPlan(
+    [["DT349MAT","Mathematics A"],["DT316ENG","Engineering Statistics"],["DT334ENG","Introduction to Engineering"],["DT333CSC","Programming with C"]],
+    [["DT350MAT","Mathematics B"],["DT315ENG","Infrastructure Systems"],["DT351ENG","Engineering Dynamics"],["DT317BUS","Managing Organisations and People"]])),
+  "Engineering (Electrical)": allTri(dtPlan(
+    [["DT349MAT","Mathematics A"],["DT330ENG","Analog Electronics"],["DT334ENG","Introduction to Engineering"],["DT333CSC","Programming with Matlab and C"]],
+    [["DT350MAT","Mathematics B"],["DT332ENG","Digital Electronics"],["DT354PHY","Mechanics and Thermodynamics"],["DT322CSC","Object Oriented Programming"]])),
+  "Engineering (Mechanical)": allTri(dtPlan(
+    [["DT349MAT","Mathematics A"],["DT316ENG","Engineering Statistics"],["DT334ENG","Introduction to Engineering"],["DT333CSC","Programming with Matlab and C"]],
+    [["DT350MAT","Mathematics B"],["DT331ENG","Electronic Systems"],["DT351ENG","Engineering Dynamics"],["DT314ENG","Engineering Materials"]])),
+  "Information Technology": allTri(dtPlan(
+    [["DT360MAT","Applied Statistics"],["DT336BUS","Personal and Professional Development"],["DT356PMG","Foundations of Project Management"],["DT319CSC","Computer Systems and Security"]],
+    [["DT320CSC","Applied IT Project"],["DT321CSC","Applied Programming"],["DT324CSC","Artificial Intelligence Technologies"],["DT325CSC","Cyber Security"]])),
+  "Science": allTri(dtPlan(
+    [["DT311CHE","Foundations of Chemistry"],["DT308BIO","Foundations of Biology"],["DT342HSC","Earth and Environmental Systems"],["DT309BIO","Human Biology"]],
+    [["DT312CHE","Chemical Reactions and Systems"],["DT360MAT","Applied Statistics"],["DT310BIO","Diversity and Evolution in Biology"],["DT355PHY","Foundations of Physics"]])),
+  "Food Science & Technology": allTri(dtPlan(
+    [["DT311CHE","Foundations of Chemistry"],["DT308BIO","Foundations of Biology"],["DT310BIO","Diversity and Evolution in Biology"],["DT342HSC","Earth and Environmental Systems"]],
+    [["DT312CHE","Chemical Reactions and Systems"],["DT360MAT","Applied Statistics"],["DT341HSC","Earth Systems"],["DT355PHY","Foundations of Physics"]])),
+  "Biomedical and Health Sciences": allTri(dtPlan(
+    [["DT311CHE","Foundations of Chemistry"],["DT306BIO","Human Body Systems"],["DT343HSC","Communication in Health Sciences"],["DT357HSC","Public Health and Disease"]],
+    [["DT307BIO","Human Physiology"],["DT344HSC","Human Health and Disease"],["DT358HSC","Health Ethics"],["DT360MAT","Applied Statistics"]]))
+});
+const REQUIRED_SUBJECTS = {"Foundation Studies": 5, "Degree Transfer Program Standard": 5};   // subjects per study period
+const PLAN_NOTES = {"Foundation Studies|Health & Medical Sciences": "Note: General Maths and Maths Methods are alternate electives."};
+function plan(program, stream, started, year){
+  const list = subjectList(stream), n = INTAKES.length, s = INTAKES.indexOf(started);
+  const real = ((REAL_PLANS[program]||{})[stream]||{})[started] || [];
+  return Array.from({length: real.length || n}, (_,i)=>({period:INTAKES[(s+i)%n]+" "+(year+Math.floor((s+i)/n)), step:i+1, subjects: real[i] || [0,1,2,3].map(k=>list[(i*4+k)%list.length])}));
+}
+const STEPS_NEW = [
+  "Log in to Kaplink.",
+  "Go to <b>Enrolment</b> and choose the study period shown below.",
+  "Add each subject listed – <b>only</b> these subjects.",
+  "Submit, then check you see every subject on your timetable.",
+  "Something wrong? Contact College Services at <a href='mailto:collegeservices.kica@kaplan.edu.au'>collegeservices.kica@kaplan.edu.au</a> before the enrolment deadline."
+];
+const STEPS_CONT = [
+  "Log in to Kaplink.",
+  "Go to <b>Enrolment</b> and choose the study period shown below.",
+  "Add each subject listed. Do not enrol in anything else.",
+  "Submit, then confirm your timetable shows all subjects.",
+  "Something wrong? Contact College Services at <a href='mailto:collegeservices.kica@kaplan.edu.au'>collegeservices.kica@kaplan.edu.au</a> before the enrolment deadline."
+];
+const HELP = 'College Services – <a href="mailto:collegeservices.kica@kaplan.edu.au">collegeservices.kica@kaplan.edu.au</a>';
+/* ===== END EDIT SECTION ===== */
+
+let S = {mode:"new", clear:null, program:null, stream:null, started:null};
+const $ = id => document.getElementById(id);
+function go(m){ location.hash = m; }
+function read(){ S = {mode: location.hash==="#continuing"?"continuing":"new", clear:null, program:null, stream:null, started:null}; render(); }
+function pick(k,v){ S[k]=v; if(k==="program") S.stream=null; if(k==="clear"&&v==="no"){S.program=S.stream=S.started=null;} render(); }
+
+function opts(key, list, cur){
+  return `<div class="opts">`+list.map(v=>{const val=Array.isArray(v)?v[0]:v, lab=Array.isArray(v)?v[1]:v;
+    return `<button class="opt" aria-pressed="${cur===val}" onclick="pick('${key}','${val.replace(/'/g,"\\'")}')">${lab}</button>`}).join("")+`</div>`;
+}
+function stepHead(n,t){ return `<div class="step"><span class="num">${n}</span><h2 style="margin:0">${t}</h2></div>`; }
+function table(p){
+  const rows = p.subjects.map(x=> typeof x==="string" ? {code:x,name:SUBJECT_NAME} : x);
+  const full = rows.some(r=>r.type);
+  return `<div class="wrap"><table><tr><th>Code</th><th>Subject</th>${full?"<th>Type</th><th>Weekly hours</th>":""}</tr>`+
+    rows.map(r=>`<tr><td class="code">${r.code}</td><td>${r.name}</td>${full?`<td>${r.type}</td><td>${r.hrs}</td>`:""}</tr>`).join("")+`</table></div>`;
+}
+
+function enrolText(p){
+  const rows = p.subjects.filter(x=>typeof x!=="string"), req = REQUIRED_SUBJECTS[S.program];
+  if(!req || !rows.length) return "Please enrol in these subjects:";
+  const core = rows.filter(r=>r.type==="Core").length, el = rows.length-core;
+  if(rows.length<=req) return `Please enrol in all ${rows.length} subjects:`;
+  return `Please enrol in all ${core} core subjects and choose ${req-core} of the ${el} electives (${req} subjects in total):`;
+}
+
+function render(){
+  const cont = S.mode==="continuing";
+  $("tab-new").setAttribute("aria-pressed", !cont);
+  $("tab-continuing").setAttribute("aria-pressed", cont);
+  let h = `<div class="enrolfor">Enrolling for: <b>${ENROLLING_IN} ${ENROLLING_YEAR}</b></div>`;
+  let n = 1;
+  if(cont){
+    h += `<div class="card">${stepHead(n++,"Have you failed, withdrawn from or deferred any subject, or are you unsure?")}${opts("clear",[["yes","No – I’m on track"],["no","Yes, or I’m not sure"]],S.clear)}</div>`;
+    if(S.clear==="no"){
+      h += `<div class="card stop"><h2>Please contact us before you enrol</h2><p>Your study plan may have changed, so you’ll need an updated plan from us. Please <b>do not enrol yourself</b> until you’ve heard from us.</p><p>${HELP}</p></div>`;
+      return $("app").innerHTML = h;
+    }
+    if(S.clear!=="yes"){ return $("app").innerHTML = h; }
+  }
+  h += `<div class="card">${stepHead(n++,"Which program are you enrolled in?")}${opts("program",Object.keys(PROGRAMS),S.program)}</div>`;
+  if(!S.program){ return $("app").innerHTML = h; }
+  h += `<div class="card">${stepHead(n++,"Which stream are you in?")}${opts("stream",PROGRAMS[S.program],S.stream)}</div>`;
+  if(cont) h += `<div class="card">${stepHead(n++,"Which study period did you first start in?")}${opts("started",STARTED_OPTIONS,S.started)}</div>`;
+
+  if(S.stream && (!cont || S.started)){
+    const pl = plan(S.program, S.stream, cont ? S.started.replace(/ \d{4}$/,"") : ENROLLING_IN, cont ? +S.started.slice(-4) : +ENROLLING_YEAR);
+    let cur = pl[0];
+    if(cont){ const d=(INTAKES.indexOf(ENROLLING_IN)-INTAKES.indexOf(S.started.replace(/ \d{4}$/,""))+INTAKES.length)%INTAKES.length; cur = pl[d===0?INTAKES.length-1:d]; }
+    if(!cur){ h += `<div class="card stop"><h2>Please contact us before you enrol</h2><p>We can’t show your next study period on this page, so you’ll need an updated study plan from us. Please do not enrol yourself until you’ve heard from us.</p><p>${HELP}</p></div>`; return $("app").innerHTML = h; }
+    h += `<div class="card result"><h2>Your subjects for ${ENROLLING_IN} ${ENROLLING_YEAR} </h2><p class="mute" style="margin-bottom:2px">${S.program} · ${S.stream}</p>
+      <p class="mute">${enrolText(cur)}</p>${table(cur)}${PLAN_NOTES[S.program+"|"+S.stream]?`<p class="mute" style="font-size:.85rem;margin:8px 0 0">${PLAN_NOTES[S.program+"|"+S.stream]}</p>`:""}
+      <div class="note"><b>Important:</b> Only enrol in the subjects listed above for ${ENROLLING_IN} ${ENROLLING_YEAR}. Some subjects are only offered in particular study periods, so enrolling in subjects that aren’t on your study plan for this study period could delay the completion of your course.</div></div>`;
+    h += `<div class="card"><h2>How to enrol</h2><ol class="how">${(cont?STEPS_CONT:STEPS_NEW).map(s=>`<li>${s}</li>`).join("")}</ol></div>`;
+    h += `<div class="card"><details><summary>See my full study plan</summary>`+
+      pl.map(x=>`<h2 style="margin-top:14px">${x.period}</h2>${table(x)}`).join("")+`</details></div>`;
+    h += `<p class="mute">Need help? ${HELP}</p><p><button class="linkbtn" onclick="read()">Start again</button></p>`;
+  } else {
+    h += `<p class="mute">Answer each question and your subjects will appear here.</p>`;
+  }
+  $("app").innerHTML = h;
+}
+window.addEventListener("hashchange", read);
+read();
+</script>
+</body>
+</html>
